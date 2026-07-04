@@ -1,18 +1,20 @@
-print("Step 1: Program started")
+from app.agents.business_agent import BusinessAgent
 
-import google.genai as genai
-print("Step 2: Imported google.genai")
 
-from app.config import GEMINI_API_KEY
-print("Step 3: API key loaded")
+def main():
+    print("=" * 50)
+    print("🚀 Welcome to InsightFlow AI")
+    print("=" * 50)
 
-client = genai.Client(api_key=GEMINI_API_KEY)
-print("Step 4: Client created")
+    agent = BusinessAgent()
 
-response = client.models.generate_content(
-    model="gemini-2.5-flash",
-    contents="Say hello in one sentence."
-)
+    question = input("\nAsk your business question: ")
 
-print("Step 5: Response received")
-print(response.text)
+    answer = agent.ask(question)
+
+    print("\nGemini Response:\n")
+    print(answer)
+
+
+if __name__ == "__main__":
+    main()
