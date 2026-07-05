@@ -1,61 +1,69 @@
 import pandas as pd
-
 from business_analyst.prompts import EXECUTIVE_SUMMARY_PROMPT
 
 
-def create_business_prompt(summary: dict, question: str):
+def create_business_prompt(summary: dict, question: str) -> str:
+    """Create the prompt sent to Gemini."""
+
+    dataset_type = summary.get("dataset_type", "Unknown")
 
     return f"""
 {EXECUTIVE_SUMMARY_PROMPT}
 
 Dataset Type:
+{dataset_type}
 
-{summary.get("dataset_type","Unknown")}
-
-Dataset Summary
-
+Dataset Summary:
 {summary}
 
-User Question
-
+User Question:
 {question}
 """
 
 
-def create_auto_summary(summary: dict):
+def create_auto_summary(summary: dict) -> str:
+    """Generate an automatic executive summary."""
+
+    dataset_type = summary.get("dataset_type", "Unknown")
 
     return f"""
 {EXECUTIVE_SUMMARY_PROMPT}
 
-Dataset Type
+Dataset Type:
+{dataset_type}
 
-{summary.get("dataset_type","Unknown")}
-
-Dataset Summary
-
+Dataset Summary:
 {summary}
 
-Generate the report automatically.
+Generate a professional executive summary with:
+
+1. Executive Summary
+2. Key Findings
+3. Risks
+4. Recommendations
 """
 
 
-def calculate_kpis(df: pd.DataFrame):
+def calculate_kpis(df: pd.DataFrame) -> dict:
+    """Calculate KPIs for a sales dataset."""
 
     kpis = {}
 
     if "Revenue" in df.columns:
-        kpis["Total Revenue"] = df["Revenue"].sum()
+        kpis["Total Revenue"] = int(df["Revenue"].sum())
         kpis["Average Revenue"] = round(df["Revenue"].mean(), 2)
 
     if "Units Sold" in df.columns:
-        kpis["Total Units Sold"] = df["Units Sold"].sum()
+        kpis["Total Units Sold"] = int(df["Units Sold"].sum())
 
-    if "Product" in df.columns and "Revenue" in df.columns:
+    if {"Product", "Revenue"}.issubset(df.columns):
         revenue = df.groupby("Product")["Revenue"].sum()
-        kpis["Top Product"] = revenue.idxmax()
+        if not revenue.empty:
+            kpis["Top Product"] = revenue.idxmax()
 
-    if "Category" in df.columns and "Revenue" in df.columns:
+    if {"Category", "Revenue"}.issubset(df.columns):
         category = df.groupby("Category")["Revenue"].sum()
-        kpis["Top Category"] = category.idxmax()
+        if not category.empty:
+            kpis["Top Category"] = category.idxmax()
 
     return kpis

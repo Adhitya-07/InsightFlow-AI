@@ -1,0 +1,75 @@
+.main {
+
+    background-color: #0E1117;
+
+}
+
+h1 {
+
+    color: white;
+
+}
+
+h2 {
+
+    color: #4CAF50;
+
+}
+
+h3 {
+
+    color: #64B5F6;
+
+}
+
+.stMetric {
+
+    background: #1E1E1E;
+
+    border-radius: 12px;
+
+    padding: 15px;
+
+    border: 1px solid #333;
+
+    box-shadow: 0px 3px 8px rgba(0,0,0,.35);
+
+}
+
+.stButton>button {
+
+    width: 100%;
+
+    border-radius: 10px;
+
+    height: 50px;
+
+    background: #4CAF50;
+
+    color: white;
+
+    font-size: 16px;
+
+}
+
+.stDownloadButton>button {
+
+    width: 100%;
+
+    border-radius: 10px;
+
+    height: 50px;
+
+}
+
+section[data-testid="stSidebar"] {
+
+    background-color: #161B22;
+
+}
+
+.stDataFrame {
+
+    border-radius: 12px;
+
+}

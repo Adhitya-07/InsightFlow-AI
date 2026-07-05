@@ -1,19 +1,19 @@
-import plotly.express as px
 import pandas as pd
+import plotly.express as px
 
 
 def revenue_by_product(df: pd.DataFrame):
-    """
-    Returns a bar chart of revenue grouped by product.
-    """
+    """Bar chart of revenue by product."""
 
-    if "Product" not in df.columns or "Revenue" not in df.columns:
+    required_columns = {"Product", "Revenue"}
+
+    if not required_columns.issubset(df.columns):
         return None
 
     revenue = (
-        df.groupby("Product")["Revenue"]
+        df.groupby("Product", as_index=False)["Revenue"]
         .sum()
-        .reset_index()
+        .sort_values("Revenue", ascending=False)
     )
 
     fig = px.bar(
@@ -21,97 +21,96 @@ def revenue_by_product(df: pd.DataFrame):
         x="Product",
         y="Revenue",
         title="Revenue by Product",
-        text_auto=True
+        text_auto=True,
     )
 
     fig.update_layout(
-        template="plotly_white",
         xaxis_title="Product",
         yaxis_title="Revenue",
-        title_x=0.5
+        template="plotly_white"
     )
 
     return fig
 
 
 def revenue_by_category(df: pd.DataFrame):
-    """
-    Returns a pie chart showing revenue by category.
-    """
+    """Pie chart of revenue by category."""
 
-    if "Category" not in df.columns or "Revenue" not in df.columns:
+    required_columns = {"Category", "Revenue"}
+
+    if not required_columns.issubset(df.columns):
         return None
 
     revenue = (
-        df.groupby("Category")["Revenue"]
+        df.groupby("Category", as_index=False)["Revenue"]
         .sum()
-        .reset_index()
     )
 
     fig = px.pie(
         revenue,
         names="Category",
         values="Revenue",
-        title="Revenue Distribution by Category",
-        hole=0.45
-    )
-
-    fig.update_layout(
-        template="plotly_white",
-        title_x=0.5
+        title="Revenue by Category",
+        hole=0.4
     )
 
     return fig
 
 
 def revenue_trend(df: pd.DataFrame):
-    """
-    Returns a line chart of revenue over time.
-    """
+    """Line chart of revenue over time."""
 
-    if "Date" not in df.columns or "Revenue" not in df.columns:
+    required_columns = {"Date", "Revenue"}
+
+    if not required_columns.issubset(df.columns):
         return None
 
-    data = df.copy()
+    temp = df.copy()
 
-    data["Date"] = pd.to_datetime(data["Date"])
+    temp["Date"] = pd.to_datetime(
+        temp["Date"],
+        errors="coerce"
+    )
+
+    temp = temp.dropna(subset=["Date"])
+
+    if temp.empty:
+        return None
 
     revenue = (
-        data.groupby("Date")["Revenue"]
+        temp.groupby("Date", as_index=False)["Revenue"]
         .sum()
-        .reset_index()
     )
 
     fig = px.line(
         revenue,
         x="Date",
         y="Revenue",
-        markers=True,
-        title="Revenue Trend"
+        title="Revenue Trend",
+        markers=True
     )
 
     fig.update_layout(
-        template="plotly_white",
-        title_x=0.5,
         xaxis_title="Date",
-        yaxis_title="Revenue"
+        yaxis_title="Revenue",
+        template="plotly_white"
     )
 
     return fig
 
 
 def units_by_product(df: pd.DataFrame):
-    """
-    Returns a bar chart of units sold by product.
-    """
+    """Bar chart of units sold by product."""
 
-    if "Product" not in df.columns or "Units Sold" not in df.columns:
+    required_columns = {"Product", "Units Sold"}
+
+    if not required_columns.issubset(df.columns):
         return None
 
     units = (
-        df.groupby("Product")["Units Sold"]
+        df.groupby("Product", as_index=False)["Units Sold"]
         .sum()
-        .reset_index()
+        .sort_values("Units Sold", ascending=False)
     )
 
     fig = px.bar(
@@ -123,10 +122,9 @@ def units_by_product(df: pd.DataFrame):
     )
 
     fig.update_layout(
-        template="plotly_white",
-        title_x=0.5,
         xaxis_title="Product",
-        yaxis_title="Units Sold"
+        yaxis_title="Units Sold",
+        template="plotly_white"
     )
 
     return fig

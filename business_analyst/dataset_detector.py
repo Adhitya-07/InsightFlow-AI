@@ -1,68 +1,64 @@
 import pandas as pd
 
 
-def detect_dataset_type(df: pd.DataFrame):
-
-    columns = [column.lower() for column in df.columns]
-
-    sales_keywords = [
+DATASET_KEYWORDS = {
+    "Sales": [
         "revenue",
         "sales",
         "product",
         "category",
         "units sold",
-        "customer"
-    ]
-
-    hr_keywords = [
+        "customer",
+    ],
+    "HR": [
         "employee",
         "salary",
         "department",
-        "age",
-        "experience"
-    ]
-
-    finance_keywords = [
-        "expense",
+        "experience",
+        "designation",
+    ],
+    "Finance": [
         "profit",
-        "loss",
+        "expense",
         "income",
-        "balance"
-    ]
-
-    marketing_keywords = [
+        "balance",
+        "cost",
+    ],
+    "Marketing": [
         "campaign",
         "clicks",
         "impressions",
+        "conversion",
         "ctr",
-        "conversion"
-    ]
-
-    inventory_keywords = [
-        "stock",
+    ],
+    "Inventory": [
         "inventory",
+        "stock",
         "warehouse",
         "supplier",
-        "quantity"
-    ]
+        "quantity",
+    ],
+}
 
-    def score(keyword_list):
-        return sum(
+
+def detect_dataset_type(df: pd.DataFrame) -> str:
+    """
+    Detect the business dataset type based on column names.
+    """
+
+    columns = [column.strip().lower() for column in df.columns]
+
+    scores = {}
+
+    for dataset_type, keywords in DATASET_KEYWORDS.items():
+        scores[dataset_type] = sum(
             keyword in columns
-            for keyword in keyword_list
+            for keyword in keywords
         )
 
-    scores = {
-        "Sales": score(sales_keywords),
-        "HR": score(hr_keywords),
-        "Finance": score(finance_keywords),
-        "Marketing": score(marketing_keywords),
-        "Inventory": score(inventory_keywords)
-    }
+    detected_type = max(scores, key=scores.get)
 
-    dataset_type = max(scores, key=scores.get)
+    if scores[detected_type] == 0:
+        return "Generic"
 
-    if scores[dataset_type] == 0:
-        dataset_type = "Generic"
-
-    return dataset_type
+    return detected_type
