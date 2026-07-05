@@ -1,50 +1,72 @@
 from datetime import datetime
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 
 
 def generate_report(summary: dict, insights: str):
 
-    report = f"""
-# InsightFlow AI Report
+    report_path = "reports/InsightFlow_Report.pdf"
 
-Generated:
+    doc = SimpleDocTemplate(report_path)
 
-{datetime.now()}
+    styles = getSampleStyleSheet()
 
-------------------------------------
+    elements = []
 
-DATASET SUMMARY
+    elements.append(
+        Paragraph("<b>InsightFlow AI</b>", styles["Title"])
+    )
 
-Rows:
-{summary['rows']}
+    elements.append(
+        Paragraph("Business Intelligence Report", styles["Heading2"])
+    )
 
-Columns:
-{summary['columns']}
+    elements.append(Spacer(1, 20))
 
-Column Names:
+    elements.append(
+        Paragraph(
+            f"Generated: {datetime.now()}",
+            styles["Normal"]
+        )
+    )
 
-{summary['column_names']}
+    elements.append(Spacer(1, 20))
 
-------------------------------------
+    elements.append(
+        Paragraph("<b>Dataset Summary</b>", styles["Heading2"])
+    )
 
-AI BUSINESS INSIGHTS
+    for key, value in summary.items():
 
-{insights}
+        elements.append(
+            Paragraph(
+                f"<b>{key}</b>: {value}",
+                styles["Normal"]
+            )
+        )
 
-------------------------------------
+    elements.append(Spacer(1, 20))
 
-Generated using
+    elements.append(
+        Paragraph("<b>AI Business Insights</b>", styles["Heading2"])
+    )
 
-InsightFlow AI
-Google ADK
-Gemini 2.5 Flash
-"""
+    elements.append(
+        Paragraph(
+            insights.replace("\n", "<br/>"),
+            styles["Normal"]
+        )
+    )
 
-    with open(
-        "reports/business_report.md",
-        "w",
-        encoding="utf-8"
-    ) as file:
+    elements.append(Spacer(1, 20))
 
-        file.write(report)
+    elements.append(
+        Paragraph(
+            "Generated using InsightFlow AI • Google ADK • Gemini 2.5 Flash",
+            styles["Italic"]
+        )
+    )
 
-    return "reports/business_report.md"
+    doc.build(elements)
+
+    return report_path

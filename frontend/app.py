@@ -317,8 +317,8 @@ if uploaded_file is not None:
                 st.download_button(
                     label="📄 Download Business Report",
                     data=report_file,
-                    file_name="InsightFlow_Business_Report.md",
-                    mime="text/markdown",
+                    file_name="InsightFlow_Report.pdf",
+                    mime="application/pdf",
                     use_container_width=True
                 )
 
