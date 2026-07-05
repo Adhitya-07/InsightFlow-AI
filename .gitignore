@@ -1,15 +1,3 @@
-# Virtual environment
-.venv/
-
-# Environment variables
 .env
-
-# Python cache
+.venv/
 __pycache__/
-*.pyc
-
-# VS Code
-.vscode/
-
-# Generated reports
-reports/*.pdf
